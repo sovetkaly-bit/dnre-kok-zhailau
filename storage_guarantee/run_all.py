@@ -10,6 +10,7 @@ EXPECTED = {
     'grid.py': ['net-balance corollary: cases 1500 disagreements 0', 'separate totals vs net value: cases 3000 violations 0',
                 'Theorem 5, grids with attainable switching points: cases 400 disagreements 0',
                 'Theorem 5, upper bound on arbitrary grids: cases 400 violations 0'],
+    'fixed.py': ['fixed seasonal demand: inside condition 28 disagreements 0 | upper-bound violations 0'],
     'scenario.py': ['[469742, 151530, 15153, 631]', '[187897, 60612, 6061, 253]', 'min equal periods 98', 'R* = 190675', 'R* = 429019', '43915'],
 }
 
