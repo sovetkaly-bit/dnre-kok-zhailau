@@ -60,7 +60,7 @@ def evaluate(data):
         for season, (m, d) in SEASONS.items():
             good = [(y, q) for y in years if (q := season_values(series, y, m, d)) is not None]
             ncal = len(good) // 2
-            if ncal < 2 or len(good) - ncal < 2:
+            if ncal < 1 or len(good) - ncal < 1:
                 rows.append(dict(basin=basin, season=season, status='too few complete seasons: %d' % len(good))); continue
             cal, test = good[:ncal], good[ncal:]
             mean = F(sum(sum(q) for _, q in cal), ncal * DAYS * 24)
