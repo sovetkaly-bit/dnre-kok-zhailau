@@ -2,6 +2,9 @@
 
 Код к рукописи O. Sovetkali «How Fine Must Water Data Be? Minimax Bounds for Reservoir Sizing under Unknown Within-Period Timing of Inflow and Demand». Это самостоятельный каталог: он не меняет расчёты и вердикты панели DNRE.
 
+## English summary
+Verification and calculation code for the manuscript above. `python storage_guarantee/run_all.py` runs the consistency checks (Python 3, standard library only). `calculator.py` applies the resolution certificate to a table of periods; `example_synthetic.csv` is synthetic. `validation/` holds the protocol with its dated history, the code and the full result table of the check on U.S. Geological Survey hourly discharge; the input NetCDF file is not redistributed (source, commit and SHA-256 are in `validation/README.md`). The code was written with substantial use of AI tools (Claude, Anthropic; reviews with ChatGPT, OpenAI). Computational checks are consistency tests and do not replace proofs. No verdict on any real project is issued.
+
 ## Запуск
 
 ```
@@ -36,7 +39,7 @@ python calculator.py example_synthetic.csv --S0 234590 --K 234590 --E 0
 | `stress.py` | непрерывное время: шесть границ, явное экстремальное расписание, теорема 5 при разных границах по периодам, следствия 6–8 | 240 000 расписаний; 6000 на каждую проверку; 95 |
 | `mutants.py` | чувствительность проверок: пять заведомо неверных формул должны быть отвергнуты | 5 из 5 |
 | `tables.py` | таблицы планов наблюдений, весов периодов и примера вердикта | — |
-| `scenario.py` | числа иллюстративного сценария (раздел 8) | — |
+| `scenario.py` | числа иллюстративного сценария (раздел 7 статьи) | — |
 
 `envelope_core.py` — порог R* в точной рациональной арифметике при постоянных границах; `gen_lib.py` — общие функции дискретной проверки.
 
