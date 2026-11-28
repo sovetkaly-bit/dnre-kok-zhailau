@@ -91,3 +91,23 @@ def test_three_full_winter_seasons():
         part = [(q, n) for m, q, n in rows if first <= m <= last]
         assert sum(n for _, n in part) == 151
         assert min(q for q, _ in part) == qmin
+
+
+def test_relation_to_a2_on_synthetic_grid():
+    """Синтетика: точный отбор W > 0. Вне случая NORM вердикты 8.3.2 и A2 совпадают;
+    в случае NORM принцип 8.3.2 не даёт PASS, но может дать FAIL при W > u."""
+    import a2_winter_minimum as a2
+
+    ranges = [(a, b) for a in range(7) for b in range(a, 7)]
+    norm_fail = 0
+    for (ql, qu), (rl, ru), w in itertools.product(ranges, ranges, range(1, 8)):
+        row = {"month": 1, "Q_nat_lo": ql, "Q_nat_hi": qu, "Q_min_lo": rl, "Q_min_hi": ru,
+               "W_div_m3": w}
+        old = a2.assess_month(row)
+        new = iv.verdict(w, *iv.interval(ql, qu, rl, ru))
+        if old.cause == "NORM":
+            assert new in ("FAIL", "INDETERMINATE")
+            norm_fail += new == "FAIL"
+        else:
+            assert new == old.verdict, (row, old, new)
+    assert norm_fail > 0
