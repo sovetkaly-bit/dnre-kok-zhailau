@@ -5,6 +5,7 @@
 """
 import csv
 import math
+from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -14,14 +15,25 @@ DEMANDS = [1250, 1742, 2700, 4303]  # м3/сут, по возрастанию
 WINTER = {"01", "02", "03", "11", "12"}
 
 
+def exact(x):
+    """Точное десятичное значение: 0.140 → 7/50. None и бесконечность сохраняются."""
+    if x is None or isinstance(x, Fraction) or x == math.inf:
+        return x
+    return Fraction(str(x))
+
+
 def interval(ql, qu, rl, ru):
-    """Интервал предела C = max(0, Q - R). None = граница не заявлена."""
-    low = 0.0 if ru is None else max(0.0, ql - ru)
-    high = math.inf if qu is None else max(0.0, qu - rl)
+    """Интервал предела C = max(0, Q - R). None = граница не заявлена:
+    без qL или rU принимается l = 0, без qU — u = +inf; без rL принимается rL = 0."""
+    ql, qu, rl, ru = map(exact, (ql, qu, rl, ru))
+    zero = Fraction(0)
+    low = zero if ql is None or ru is None else max(zero, ql - ru)
+    high = math.inf if qu is None else max(zero, qu - (zero if rl is None else rl))
     return low, high
 
 
 def verdict(w, low, high):
+    w, low, high = exact(w), exact(low), exact(high)
     if w < low:
         return "PASS"
     if w > high:
@@ -53,11 +65,11 @@ def summary(rows):
 
 
 def thresholds():
-    """Порог rU (строго меньше), округлён вниз до 4 знаков."""
+    """(Отбор, W точно, пороги rU). Пороги округлены вниз до 4 знаков."""
     out = []
     for d in DEMANDS:
-        w = d / 86400
-        out.append((d, w, *(math.floor((q - w) * 1e4) / 1e4 for q in (QL_1968, QL_1951))))
+        w = Fraction(d, 86400)
+        out.append((d, w, *(math.floor((exact(q) - w) * 10000) / 10000 for q in (QL_1968, QL_1951))))
     return out
 
 
@@ -70,6 +82,6 @@ if __name__ == "__main__":
         out.writerow(["demand_m3_day", "W_m3s", "rU_below_qL_0.140", "rU_below_qL_0.056", "verdict_rU_unknown"])
         for d, w, a, b in thresholds():
             low, high = interval(QL_1968, None, 0.0, None)
-            row = [d, f"{w:.6f}", f"{a:.4f}", f"{b:.4f}", verdict(w, low, high)]
+            row = [d, f"{float(w):.6f}", f"{a:.4f}", f"{b:.4f}", verdict(w, low, high)]
             out.writerow(row)
             print(row)

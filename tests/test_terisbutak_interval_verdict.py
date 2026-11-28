@@ -1,6 +1,8 @@
+import calendar
 import importlib.util
 import itertools
 import math
+from fractions import Fraction
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
@@ -47,3 +49,45 @@ def test_property_wrong_verdict_iff_cap_outside_interval():
                 v = iv.verdict(w, low, high)
                 wrong |= (v == "PASS" and w >= cap) or (v == "FAIL" and w <= cap)
             assert wrong == (not low <= cap <= high), (low, high, cap)
+
+
+def test_equality_with_decimal_bounds_is_indeterminate():
+    """Регрессия: 0.140 - 0.090 в float даёт 0.05000000000000002 и ложный PASS."""
+    low, high = iv.interval(0.140, 0.200, 0.010, 0.090)
+    assert (low, high) == (Fraction(1, 20), Fraction(19, 100))
+    assert iv.verdict(0.050, low, high) == "INDETERMINATE"
+    assert iv.verdict(0.190, low, high) == "INDETERMINATE"
+    assert iv.verdict(0.049999, low, high) == "PASS"
+    assert iv.verdict(0.190001, low, high) == "FAIL"
+
+
+def test_equality_at_exact_demand_threshold():
+    for d in iv.DEMANDS:
+        w = Fraction(d, 86400)
+        ru = Fraction("0.140") - w
+        assert iv.verdict(w, *iv.interval(0.140, None, 0, ru)) == "INDETERMINATE"
+
+
+def test_missing_bounds():
+    assert iv.interval(None, 0.2, 0.0, 0.1)[0] == 0
+    assert iv.interval(0.2, None, None, 0.1) == (Fraction(1, 10), math.inf)
+    assert iv.interval(0.2, 0.3, None, 0.1)[1] == Fraction(3, 10)
+
+
+def test_every_month_is_complete():
+    days = {}
+    for month, _, n in iv.load():
+        days[month] = days.get(month, 0) + n
+    assert len(days) == 48
+    for month, n in days.items():
+        year, mm = map(int, month.split("-"))
+        assert n == calendar.monthrange(year, mm)[1], month
+
+
+def test_three_full_winter_seasons():
+    rows = iv.load()
+    for first, last, qmin in [("2020-11", "2021-03", 0.36), ("2021-11", "2022-03", 0.48),
+                              ("2022-11", "2023-03", 0.21)]:
+        part = [(q, n) for m, q, n in rows if first <= m <= last]
+        assert sum(n for _, n in part) == 151
+        assert min(q for q, _ in part) == qmin
