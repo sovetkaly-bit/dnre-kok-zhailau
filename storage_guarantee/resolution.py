@@ -59,6 +59,27 @@ def certificate(periods, S0, K, E=0):
         verdict = 'INDETERMINATE' if ok and s >= E else 'FAIL'
     return dict(z, S0_required=S0_req, K_required=K_req, verdict=verdict)
 
+def critical_interval(periods):
+    """Where Mh is reached: (value, i, k). i == k: inside period i; i < k: from the final part of
+    period i, through the whole periods between, to the initial part of period k."""
+    loc = [local_max(q)[0] for q in periods]
+    best = (F(0), None, None); tail = None; start = None
+    for j, (q, e) in enumerate(zip(periods, loc)):
+        if e > best[0]: best = (e, j, j)
+        if tail is not None and tail + e > best[0]: best = (tail + e, start, j)
+        carried = None if tail is None else tail + F(q['D']) - F(q['I'])
+        if carried is None or e >= carried: tail, start = e, j
+        else: tail = carried
+    return best
+
+def failure_reason(periods, S0, K, E=0):
+    """For verdict FAIL: even constant rates fail. Returns (period index or None, amount missing)."""
+    s = F(S0); K = F(K); E = F(E)
+    for j, q in enumerate(periods):
+        s = min(K, s + F(q['I']) - F(q['D']))
+        if s < 0: return j, -s
+    return (None, E - s) if s < E else None
+
 def kappa(a, r, p):
     u = max(F(r) - F(a), 0)
     if p is None: return u

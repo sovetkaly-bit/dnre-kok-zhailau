@@ -18,8 +18,9 @@ EXPECTED = {
                   'S6 Corollary 7, integer observation budget: cases 95, disagreements 0'],
     'mutants.py': ['mutants caught 5 of 5'],
     'tables.py': ['five calendar months | 5 | 62 | 268424 | 469742', 'ten half-months | 10 | 32 | 138542 | 242448',
-                  'largest range, two largest weights: 298009', 'CERT p=2.0 D/T monthly totals MB 0 Mh 176153 Hh 88077 S0req 85236 Kreq 176153 PASS'],
-    'calculator.py example_synthetic.csv --S0 234590 --K 234590': ['required capacity               = 176153.4', 'VERDICT: PASS'],
+                  'largest range, two largest weights: 298009', 'CERT p=2.0 D/T monthly totals MB 0 Mh 176153 Hh 88077 S0req 85236 Kreq 176154 PASS',
+                  'Jan | 31 | 195726 | 156581 | 134212 | 88077 | -39145 | 85236 | 176154'],
+    'calculator.py example_synthetic.csv --S0 234590 --K 234590': ['required capacity               = 176153.4', 'critical interval for Mh: end of Dec to start of Jan', 'VERDICT: PASS'],
     'scenario.py': ['[469742, 151530, 15153, 631]', '[187897, 60612, 6061, 253]', 'min equal periods 98', 'R* = 190675', 'R* = 429019', '43915'],
 }
 

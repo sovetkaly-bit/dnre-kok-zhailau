@@ -1,6 +1,7 @@
 """Numbers for the observation-plan, seasonal-weight and certificate tables (calculation parameters)."""
+import math
 from fractions import Fraction as F
-from resolution import kappa, weights, worst_case_width, certificate, ranges
+from resolution import kappa, weights, worst_case_width, certificate, ranges, local_max
 
 D = F(151*2700 + 355000); T = 151; Dm = D / T          # volumes in m3, time in days
 MONTHS = [('Nov', 30), ('Dec', 31), ('Jan', 31), ('Feb', 28), ('Mar', 31)]
@@ -67,4 +68,9 @@ if __name__ == '__main__':
     for pf in (F(3, 2), F(2), F(3)):
         for lab, ps in (('season totals', season_period(pf)), ('monthly totals', monthly_periods(pf))):
             c = certificate(ps, 234590, 234590, 0)
-            print('CERT p=%s D/T %-14s MB %d Mh %d Hh %d S0req %d Kreq %d %s' % (float(pf), lab, round(float(c['MB'])), round(float(c['Mh'])), round(float(c['Hh'])), round(float(c['S0_required'])), round(float(c['K_required'])), c['verdict']))
+            print('CERT p=%s D/T %-14s MB %d Mh %d Hh %d S0req %d Kreq %d %s' % (float(pf), lab, round(float(c['MB'])), round(float(c['Mh'])), round(float(c['Hh'])), math.ceil(c['S0_required']), math.ceil(c['K_required']), c['verdict']))
+    print('WORKED month | h | I | D | weight | local max | balance | Ph so far | Mh so far (m3, rounded up)')
+    ps = monthly_periods(F(2))
+    for n, ((m, h), q, w) in enumerate(zip(MONTHS, ps, weights(ps)), 1):
+        z = ranges(ps[:n])
+        print(m, h, round(float(q['I'])), round(float(q['D'])), round(float(w)), math.ceil(local_max(q)[0]), round(float(q['D'] - q['I'])), math.ceil(z['Ph']), math.ceil(z['Mh']), sep=' | ')

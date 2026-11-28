@@ -29,3 +29,21 @@ def test_three_verdicts(tmp_path):
     assert 'VERDICT: PASS' in run(tmp_path, 'X,10,5,5,0,1,1', s0='5', k='10').stdout
     assert 'VERDICT: INDETERMINATE' in run(tmp_path, 'X,10,5,5,0,1,1', s0='4', k='10').stdout
     assert 'VERDICT: FAIL' in run(tmp_path, 'X,10,0,5,0,1,1', s0='4', k='10').stdout
+
+
+def test_degenerate_cases(tmp_path):
+    # zero weights and a single period: nothing can fluctuate
+    assert 'VERDICT: PASS' in run(tmp_path, 'X,10,0,0,0,0,0', s0='0', k='0').stdout
+    # required end storage above the capacity can never be met
+    out = run(tmp_path, 'X,10,5,5,0,1,1', s0='5', k='10')
+    assert 'VERDICT: PASS' in out.stdout
+    path = tmp_path / 'periods.csv'
+    out = subprocess.run([sys.executable, str(DIR / 'calculator.py'), str(path), '--S0', '5', '--K', '10', '--E', '11'],
+                         capture_output=True, text=True)
+    assert 'VERDICT: FAIL' in out.stdout and 'end storage below E' in out.stdout
+
+
+def test_unbounded_refill_uses_supremum(tmp_path):
+    # h = r = I = D = 1, a = 0, no refill bound: the supremum is 1
+    out = run(tmp_path, 'X,1,1,1,0,1,', s0='1', k='1')
+    assert 'required capacity               = 1.0' in out.stdout and 'VERDICT: PASS' in out.stdout
