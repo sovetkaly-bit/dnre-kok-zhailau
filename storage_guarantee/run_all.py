@@ -10,14 +10,23 @@ EXPECTED = {
     'grid.py': ['net-balance corollary: cases 1500 disagreements 0', 'separate totals vs net value: cases 3000 violations 0',
                 'Theorem 5, grids with attainable switching points: cases 400 disagreements 0',
                 'Theorem 5, upper bound on arbitrary grids: cases 400 violations 0'],
-    'fixed.py': ['fixed seasonal demand: inside condition 28 disagreements 0 | upper-bound violations 0'],
+    'stress.py': ['S1 random continuous chronologies against the six bounds: checks 240000, violations 0',
+                  'S2 explicit extremal chronology reaching Mh: cases 6000, failures 0',
+                  'S3 Theorem 5, period-dependent bounds: grids 6000, attainment failures 0, upper-bound violations 0',
+                  'S4 Corollary 6, prescribed demand: cases 6000, failures 0',
+                  'S5 verdict certificate: cases 6000, contradictions 0',
+                  'S6 Corollary 7, integer observation budget: cases 95, disagreements 0'],
+    'mutants.py': ['mutants caught 5 of 5'],
+    'tables.py': ['five calendar months | 5 | 62 | 268424 | 469742', 'ten half-months | 10 | 32 | 138542 | 242448',
+                  'largest range, two largest weights: 298009', 'CERT p=2.0 D/T monthly totals MB 0 Mh 176153 Hh 88077 S0req 85236 Kreq 176153 PASS'],
+    'calculator.py example_synthetic.csv --S0 234590 --K 234590': ['required capacity               = 176153.4', 'VERDICT: PASS'],
     'scenario.py': ['[469742, 151530, 15153, 631]', '[187897, 60612, 6061, 253]', 'min equal periods 98', 'R* = 190675', 'R* = 429019', '43915'],
 }
 
 def main():
     failed = []
     for name, lines in EXPECTED.items():
-        run = subprocess.run([sys.executable, name], cwd=HERE, capture_output=True, text=True)
+        run = subprocess.run([sys.executable] + name.split(), cwd=HERE, capture_output=True, text=True)
         missing = [x for x in lines if x not in run.stdout]
         ok = run.returncode == 0 and not missing
         print(('OK   ' if ok else 'FAIL ') + name, flush=True)
