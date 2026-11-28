@@ -33,3 +33,25 @@ def test_published_results_are_consistent():
     assert len(own) == 150 and all(r['contained'] == '1' and r['contradiction'] == '0' for r in own)
     calibrated = [r for r in rows if r['bounds'] == 'calibrated']
     assert len(calibrated) == 150 and all(int(r['violated_hours']) > 0 for r in calibrated)
+
+
+def test_no_pass_and_failures_without_valid_bounds():
+    with open(DIR / 'validation' / 'results.csv', newline='') as fh:
+        rows = [r for r in csv.DictReader(fh) if r['year']]
+    assert not any(r['verdict'] == 'PASS' for r in rows)
+    assert all(r['actually_supplied'] == '0' for r in rows if r['bounds'] == 'own season')
+
+
+def test_failing_balance_recursion_needs_no_rate_bounds():
+    """if the period-balance recursion fails, the hourly series fails too, for any block division"""
+    import random
+    rng = random.Random(7)
+    for _ in range(3000):
+        q = [rng.randint(0, 6) for _ in range(12)]
+        demand, K = F(rng.randint(1, 4)), rng.randint(0, 10)
+        s, balance_ok = F(K), True
+        for i in range(0, 12, 4):
+            s = min(F(K), s + sum(q[i:i + 4]) - 4 * demand)
+            balance_ok = balance_ok and s >= 0
+        if not balance_ok:
+            assert not v.supplied(q, demand, K, K)

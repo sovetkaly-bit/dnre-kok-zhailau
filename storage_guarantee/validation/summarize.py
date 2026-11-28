@@ -24,6 +24,17 @@ def summary(path):
         out.append(row)
         print('%s | %d | %d | %.4f | %.4f | %.4f | %.4f | %.4f | %.4f' % row)
     print('verdicts with valid bounds:', dict(collections.Counter(r['verdict'] for r in own)))
+    print('post-protocol: medians by r = k D/T (k, plan, n, Mh-M, Mh-MB)')
+    for k in ('1.0', '1.5'):
+        for plan, n in PLANS:
+            P = [r for r in own if r['plan'] == plan and r['k'] == k]
+            print('k=%s | %s | %d | %.4f | %.4f' % (k, plan, len(P),
+                  st.median(float(r['Mh_over_D']) - float(r['M_over_D']) for r in P),
+                  st.median(float(r['Mh_over_D']) - float(r['MB_over_D']) for r in P)))
+    admissible = [r for r in cal if r['verdict']]
+    print('post-protocol: verdicts with violated bounds but admissible totals:', dict(collections.Counter(r['verdict'] for r in admissible)))
+    combos = {(r['basin'], r['season'], r['year'], r['alpha'], r['k']): r['actually_supplied'] for r in own}
+    print('post-protocol: combinations where the hourly series itself ran short: %d of %d' % (sum(v == '0' for v in combos.values()), len(combos)))
     return out
 
 def violations(series_path):
